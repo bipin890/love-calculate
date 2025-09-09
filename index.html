@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Funny & Cute Love Calculator</title>
+  <style>
+    :root{--pink:#ff6b93;--rose:#ff2d7a;--bg1:#ffdfe9;--bg2:#ffe9f2}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:20px;
+    }
+
+    .card{
+      width:100%;max-width:480px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 30px rgba(20,20,50,0.12);position:relative;overflow:hidden;
+    }
+
+    .logo-heart{position:absolute;right:-40px;top:-40px;opacity:.12;width:240px;height:240px;transform:rotate(15deg)}
+
+    h1{margin:0 0 14px;font-size:20px;color:var(--rose);text-align:center}
+    .inputs{display:flex;flex-direction:column;gap:10px}
+    input{padding:10px 12px;border-radius:12px;border:1px solid rgba(200,40,80,0.12);font-size:15px}
+    .btn{display:block;width:100%;padding:11px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--pink),var(--rose));color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+
+    .result{margin-top:12px;padding:12px;border-radius:12px;background:#fff4f8;border:1px solid rgba(255,200,220,0.6);font-weight:600;text-align:center}
+    .note{margin-top:8px;font-size:12px;color:#888;text-align:center}
+
+    /* heart animation container */
+    .hearts-layer{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+    .heart{
+      position:absolute;width:28px;height:28px;transform:translate(-50%,0) scale(0.8);pointer-events:none;opacity:0;will-change:transform,opacity;
+    }
+    .heart:before,.heart:after{content:'';position:absolute;width:18px;height:28px;background:var(--pink);border-radius:9px 9px 0 0;top:0;left:5px}
+    .heart:before{transform:rotate(-45deg);left:0}
+    .heart:after{transform:rotate(45deg);left:9px}
+
+    /* responsive tweaks */
+    @media (max-width:420px){.card{padding:14px;border-radius:16px}h1{font-size:18px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <svg class="logo-heart" viewBox="0 0 24 24" aria-hidden>
+      <path fill="currentColor" d="M12 21s-7.5-4.35-10-7.1C-1.1 11.2 3.6 5 7.9 7.6 10.1 8.9 12 11 12 11s1.9-2.1 4.1-3.4C20.4 5 25.1 11.2 22 13.9 19.5 16.65 12 21 12 21z" />
+    </svg>
+
+    <h1>💌 Funny & Cute Love Calculator 💌</h1>
+
+    <div class="inputs">
+      <input id="you" type="text" inputmode="text" placeholder="Your name" autocomplete="off" aria-label="Your name">
+      <input id="her" type="text" inputmode="text" placeholder="Her name" autocomplete="off" aria-label="Her name">
+    </div>
+
+    <button id="calc" class="btn" aria-label="Calculate love">Calculate Love 💖</button>
+
+    <div id="result" class="result" aria-live="polite" style="display:none"></div>
+    <div class="note">*100% scientifically inaccurate but 1000% cute 💕*</div>
+  </div>
+
+  <div class="hearts-layer" id="hearts"></div>
+
+  <script>
+    (function(){
+      const btn = document.getElementById('calc');
+      const you = document.getElementById('you');
+      const her = document.getElementById('her');
+      const result = document.getElementById('result');
+      const heartsLayer = document.getElementById('hearts');
+
+      const messages = [
+        '100% ❤️ — No doubt, you two are destined!',
+        '∞% 💖 — Love beyond calculation!',
+        '101% 😘 — Because normal love can’t contain you two!',
+        '999% 💕 — Error: Love overflow detected!',
+        '110% 🔥 — Too hot to measure!',
+        'Unstoppable 💗 — Your bond breaks all algorithms!'
+      ];
+
+      function rand(n){ return Math.floor(Math.random()*n); }
+
+      function createHeart(x, delay=0){
+        const el = document.createElement('div');
+        el.className = 'heart';
+        // random hue near pink
+        const hue = 330 + Math.floor(Math.random()*20) - 10;
+        el.style.filter = `hue-rotate(${hue}deg)`;
+
+        // start position (x is percent of viewport width)
+        const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+        const startX = x * vw;
+        const startY = vh * 0.65 + (Math.random()*30 - 15);
+        el.style.left = startX + 'px';
+        el.style.top = startY + 'px';
+
+        heartsLayer.appendChild(el);
+
+        // animation using Web Animations API for smoothness
+        const endY = startY - (vh * (0.35 + Math.random()*0.25));
+        const endX = startX + (Math.random()*120 - 60);
+        const duration = 1600 + Math.random()*900;
+
+        el.animate([
+          { transform: 'translate(-50%,0) scale(0.6)', opacity: 0 },
+          { transform: 'translate(-50%,-40px) scale(1.05)', opacity: 1, offset: 0.15 },
+          { transform: `translate(${endX - startX - 50}px,${endY - startY}px) scale(0.9)`, opacity: 0.9, offset: 0.75 },
+          { transform: `translate(${endX - startX - 50}px,${endY - startY - 30}px) scale(0.8)`, opacity: 0 }
+        ], { duration: duration, easing: 'cubic-bezier(.18,.72,.18,1)', delay: delay });
+
+        // cleanup
+        setTimeout(()=> el.remove(), duration + 50 + delay);
+      }
+
+      btn.addEventListener('click', ()=>{
+        const a = you.value.trim();
+        const b = her.value.trim();
+        if(!a || !b){
+          result.style.display='block';
+          result.textContent = 'Please enter both names 💬';
+          result.style.background = '#fff4e6';
+          result.style.borderColor = 'rgba(255,200,150,0.6)';
+          return;
+        }
+
+        const msg = messages[rand(messages.length)];
+        result.style.display='block';
+        result.textContent = `${a} + ${b} = ${msg}`;
+        result.style.background = '#fff4f8';
+        result.style.borderColor = 'rgba(255,200,220,0.6)';
+
+        // create multiple hearts around center of the card
+        const rect = btn.getBoundingClientRect();
+        const centerX = (rect.left + rect.right) / 2 / (window.innerWidth || document.documentElement.clientWidth);
+
+        for(let i=0;i<9;i++){
+          createHeart(centerX + (Math.random()*0.18 - 0.09), i*80);
+        }
+
+        // subtle scale pulse on button for feedback
+        btn.animate([
+          { transform: 'scale(1)' },
+          { transform: 'scale(0.96)' },
+          { transform: 'scale(1)' }
+        ], { duration: 420, easing: 'ease-out' });
+      });
+
+      // allow Enter key on inputs
+      [you,her].forEach(inp => inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') btn.click(); }));
+
+      // accessible focus styles
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Tab') document.body.classList.add('user-is-tabbing');
+      });
+    })();
+  </script>
+</body>
+</html>
